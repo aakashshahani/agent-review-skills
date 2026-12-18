@@ -1,0 +1,7 @@
+{
+  "audit_home": "~/project-audits",
+  "projects_root": "~/code",
+  "rotation": ["my-api", "my-ml-project", "my-portfolio-site"],
+  "claims_sources": ["my-portfolio-site/src/data/projects.ts"],
+  "push": false
+}
