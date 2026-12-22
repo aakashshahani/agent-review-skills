@@ -63,3 +63,14 @@ def test_install_and_uninstall_touch_only_these_files(tmp_path):
     assert install.main(["--uninstall", "--target", str(tmp_path)]) == 0
     assert not (tmp_path / "skills" / "project-audit").exists()
     assert keep.exists()
+
+
+def test_uninstall_keeps_a_file_the_user_changed(tmp_path):
+    assert install.main(["--install", "--target", str(tmp_path)]) == 0
+    mine = tmp_path / "skills" / "project-audit" / "SKILL.md"
+    mine.write_text("my own version", encoding="utf-8")
+    assert install.main(["--uninstall", "--target", str(tmp_path)]) == 1
+    assert mine.read_text(encoding="utf-8") == "my own version"
+    assert not list((tmp_path / "agents").glob("*.md"))              # the unchanged ones are gone
+    assert install.main(["--uninstall", "--force", "--target", str(tmp_path)]) == 0
+    assert not mine.exists()

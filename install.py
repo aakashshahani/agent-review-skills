@@ -4,7 +4,8 @@
     python install.py --install    # copy into ~/.claude (or --target DIR)
     python install.py --uninstall  # remove only the files this repo installs
 
-Existing files with the same name are never overwritten without --force.
+Existing files with the same name are never overwritten without --force, and an installed
+file that no longer matches this repo (edited, or someone else's) is not removed without it.
 """
 import argparse
 import shutil
@@ -27,18 +28,23 @@ def main(argv: list[str] | None = None) -> int:
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--install", action="store_true")
     mode.add_argument("--uninstall", action="store_true")
-    ap.add_argument("--force", action="store_true", help="overwrite files that already exist")
+    ap.add_argument("--force", action="store_true", help="overwrite, or remove, files that differ from this repo's")
     args = ap.parse_args(argv)
 
     pairs = planned(args.target)
     if args.uninstall:
-        for _, dst in pairs:
+        kept = 0
+        for src, dst in pairs:
             if dst.exists():
+                if not args.force and dst.read_bytes() != src.read_bytes():
+                    print(f"kept {dst}: it differs from this repo's copy (--force removes it)")
+                    kept += 1
+                    continue
                 dst.unlink()
                 print(f"removed {dst}")
                 if dst.parent.name != "agents" and not any(dst.parent.iterdir()):
                     dst.parent.rmdir()
-        return 0
+        return 1 if kept else 0
     if not args.install:
         for src, dst in pairs:
             state = "exists" if dst.exists() else "new"
