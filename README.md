@@ -32,7 +32,7 @@ Not measured: how many real defects the audit misses, or whether panel-approved 
 ```bash
 python install.py              # shows what it would copy, changes nothing
 python install.py --install    # copies into ~/.claude (or --target DIR); never overwrites without --force
-python install.py --uninstall  # removes only the files this repo installs
+python install.py --uninstall  # removes only the files this repo installs; keeps any you edited
 ```
 
 Then in Claude Code: `/project-audit`, or paste a job description and ask for a tailored resume.
@@ -41,7 +41,7 @@ project-audit reads `audit.config.json` from a folder outside your repos (see `e
 
 ## How it differs
 
-Code review bots and linters check a diff or a rule set. project-audit reads the whole repository, checks the README's numbers against the code, and treats a finding as unconfirmed until a second agent fails to disprove it. Resume tools rewrite text; resume-panel cannot add a fact, because every reviewer checks against the same library and the fact checker's veto beats every vote.
+Code review bots and linters check a diff or a rule set. project-audit reads the whole repository, checks the README's numbers against the code, and treats a finding as unconfirmed until a second agent fails to disprove it. Resume tools rewrite text; resume-panel checks every fact against the same library, and the fact checker's veto beats every vote. The reviewers are models, so they can still miss something: read the result before you send it.
 
 ## Limits
 
